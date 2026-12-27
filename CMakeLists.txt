@@ -5,6 +5,18 @@ include(pico_sdk_import.cmake)
 
 project(SD2PSXTD LANGUAGES C CXX ASM)
 
+# Flash clock divider used by the second stage bootloader (boot2).
+# The Pico SDK default is 2, which puts the QSPI flash at clk_sys/2. Some
+# RP2040-Zero clones carry flash chips that cannot keep up once the firmware
+# raises clk_sys, so the board never starts (no USB device, LED stays dark).
+# Building with -DFLASH_CLKDIV=4 halves the flash clock and fixes those boards.
+# Must be an even number. Has to be defined before pico_sdk_init().
+set(FLASH_CLKDIV "" CACHE STRING "boot2 flash clock divider (empty = SDK default, 4 = RP2040-Zero clones)")
+if (FLASH_CLKDIV)
+    message(STATUS "boot2 flash clock divider: ${FLASH_CLKDIV}")
+    add_compile_definitions(PICO_FLASH_SPI_CLKDIV=${FLASH_CLKDIV})
+endif()
+
 pico_sdk_init()
 
 set(CMAKE_C_STANDARD 11)

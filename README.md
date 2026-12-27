@@ -3,6 +3,12 @@
 
 # sd2psXtd Firmware
 
+> [!NOTE]
+> **This is a fork for RP2040-Zero clones that do not start with the stock firmware.**
+> It adds one build option, `-DFLASH_CLKDIV=4`, which slows down the flash clock in the
+> second stage bootloader. Everything else is upstream [sd2psXtd/firmware](https://github.com/sd2psXtd/firmware).
+> Symptoms, cause, build instructions and tested boards: [doc/clones.md](doc/clones.md).
+
 sd2psXtd is an extended firmware for the popular *Multipurpose MemoryCard Emulator* sd2psx by developer @xyzz (see [here](https://github.com/sd2psx)). It combines cutting-edge extended functionality (like game ID switching, file system access, and dynamic mode selection) with the rock-solid performance of the original sd2psx firmware.
 
 It provides the same functionality as the official stable firmware and extends it with the following features:
