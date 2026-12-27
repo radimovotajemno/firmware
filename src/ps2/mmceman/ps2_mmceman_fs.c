@@ -16,6 +16,7 @@
 #include "ps2_cardman.h"
 #include "ps2_mmceman.h"
 #include "ps2_mmceman_debug.h"
+#include "ps2_mmceman_stats.h"
 #include "card_emu/ps2_mc_internal.h"
 
 #if LOG_LEVEL_MMCEMAN_FS == 0
@@ -108,6 +109,8 @@ void ps2_mmceman_fs_run(void)
         case MMCEMAN_FS_READ:
             log(LOG_INFO, "Entering read loop, bytes read: %u len: %u\n", op_data.bytes_read, op_data.length);
             mmceman_fs_abort_read = false;
+            bool stats_sd_error = false;
+            ps2_mmceman_stats_read_begin(op_data.bytes_read);
 
             //Read requested length
             while (op_data.bytes_read < op_data.length)
@@ -130,12 +133,15 @@ void ps2_mmceman_fs_run(void)
                         bytes_in_chunk = CHUNK_SIZE;
 
                     //Read
+                    uint32_t stats_t0 = time_us_32();
                     op_data.rv = sd_read(op_data.fd, (void*)op_data.buffer[op_data.head_idx], bytes_in_chunk);
+                    ps2_mmceman_stats_sd(op_data.rv, time_us_32() - stats_t0);
 
                     //Failed to get requested amount
                     if (op_data.rv != (int)bytes_in_chunk) {
                         op_data.bytes_read += op_data.rv;
                         log(LOG_ERROR, "Failed to read %u bytes, got %i bytes\n", bytes_in_chunk, op_data.rv);
+                        stats_sd_error = true;
                         critical_section_enter_blocking(&mmceman_fs_crit);
                         op_data.chunk_state[op_data.head_idx] = CHUNK_STATE_INVALID; //Notify core0
                         critical_section_exit(&mmceman_fs_crit);
@@ -163,6 +169,7 @@ void ps2_mmceman_fs_run(void)
                 }
             }
 
+            ps2_mmceman_stats_read_end(op_data.bytes_read, mmceman_fs_abort_read, stats_sd_error);
             log(LOG_INFO, "Exit read loop\n");
             mmceman_fs_operation = MMCEMAN_FS_NONE;
         break;

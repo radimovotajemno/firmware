@@ -9,6 +9,7 @@
 #include "ps2_mc_commands.h"
 #include "ps2_mc_internal.h"
 #include "mmceman/ps2_mmceman.h"
+#include "mmceman/ps2_mmceman_stats.h"
 #include "mmceman/ps2_mmceman_commands.h"
 #include "mmceman/ps2_mmceman_fs.h"
 #include "ps2_card_backend.h"
@@ -91,6 +92,7 @@ static void __time_critical_func(mc_main_loop)(void) {
 
         if (mmceman_timeout_detected) {
             log(LOG_WARN, "Timeout detected during MMCEMAN OP, PS2 likely reset\n");
+            ps2_mmceman_stats_timeout();
             mmceman_callback = NULL;
             mmceman_transfer_stage = 0;
 

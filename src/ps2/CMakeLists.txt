@@ -4,6 +4,7 @@ add_library(ps2_card STATIC
                 ${CMAKE_CURRENT_SOURCE_DIR}/mmceman/ps2_mmceman_commands.c
                 ${CMAKE_CURRENT_SOURCE_DIR}/mmceman/ps2_mmceman_debug.c
                 ${CMAKE_CURRENT_SOURCE_DIR}/mmceman/ps2_mmceman_fs.c
+                ${CMAKE_CURRENT_SOURCE_DIR}/mmceman/ps2_mmceman_stats.c
                 ${CMAKE_CURRENT_SOURCE_DIR}/card_emu/ps2_memory_card.c
                 ${CMAKE_CURRENT_SOURCE_DIR}/card_emu/ps2_mc_commands.c
                 ${CMAKE_CURRENT_SOURCE_DIR}/card_emu/ps2_mc_auth.c

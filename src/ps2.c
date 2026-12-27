@@ -14,6 +14,7 @@
 #include "card_emu/ps2_mc_data_interface.h"
 #include "mmceman/ps2_mmceman.h"
 #include "mmceman/ps2_mmceman_fs.h"
+#include "mmceman/ps2_mmceman_stats.h"
 #include "card_emu/ps2_memory_card.h"
 #include "card_emu/ps2_card_backend.h"
 #include "ps2_dirty.h"
@@ -112,6 +113,7 @@ bool ps2_task(void) {
 
     ps2_mmceman_fs_run();
     log(LOG_TRACE, "%s mmcefs\n", __func__);
+    ps2_mmceman_stats_task();
 
     if (ps2_cardman_is_accessible())
         ps2_history_tracker_task();
